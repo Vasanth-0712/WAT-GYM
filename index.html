@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Echelon Forge · redefined</title>
+  <!-- Font Awesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    /* ---------- RESET / GLOBAL ---------- */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    body {
+      background: #faf8f5;  /* warm off-white */
+      color: #2c2a26;
+      line-height: 1.5;
+    }
+
+    /* ---------- new navigation (glassmorphism) ---------- */
+    .navbar {
+      background: rgba(10, 12, 18, 0.92);
+      backdrop-filter: blur(8px);
+      color: #f0eee9;
+      padding: 0.9rem 6%;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #3e3a34;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .logo {
+      font-size: 2rem;
+      font-weight: 300;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+    }
+
+    .logo span {
+      font-weight: 700;
+      color: #c6a15b;
+      background: #2f2b24;
+      padding: 0.1rem 0.6rem;
+      border-radius: 40px;
+      margin-left: 4px;
+    }
+
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2.8rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: #e0dbd1;
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 1.1rem;
+      transition: 0.2s;
+      border-bottom: 2px solid transparent;
+      padding-bottom: 4px;
+    }
+
+    .nav-links a:hover,
+    .nav-links a.active {
+      color: #e5c28e;
+      border-bottom-color: #c6a15b;
+    }
+
+    /* ---------- page container ---------- */
+    .page {
+      display: none;
+      padding: 2.2rem 6% 3rem;
+    }
+
+    .page.active-page {
+      display: block;
+    }
+
+    h1 {
+      font-weight: 300;
+      font-size: 3rem;
+      letter-spacing: -0.5px;
+      color: #1c1b17;
+      margin-bottom: 0.25rem;
+    }
+
+    h1 i {
+      color: #b58b4a;
+      margin-right: 12px;
+    }
+
+    .section-subhead {
+      color: #5e574c;
+      margin-bottom: 3rem;
+      font-size: 1.1rem;
+      border-left: 3px solid #c6a15b;
+      padding-left: 1.2rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    /* ---------- trainer cards (different shape, border) ---------- */
+    .trainer-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 2.2rem;
+      margin: 2.5rem 0;
+    }
+
+    .trainer-card {
+      background: #ffffffd9;
+      backdrop-filter: blur(4px);
+      border-radius: 8px 40px 8px 40px;  /* asymmetric */
+      overflow: hidden;
+      box-shadow: 0 20px 30px -10px rgba(30, 25, 20, 0.15);
+      transition: 0.25s ease;
+      border: 1px solid #ded9cf;
+    }
+
+    .trainer-card:hover {
+      transform: translateY(-8px);
+      border-color: #c6a15b;
+    }
+
+    .trainer-card img {
+      width: 100%;
+      height: 270px;
+      object-fit: cover;
+      background: #aea28f;
+      filter: grayscale(0.2);
+    }
+
+    .trainer-card h3 {
+      margin: 1rem 0 0.2rem 1rem;
+      font-size: 1.8rem;
+      font-weight: 500;
+      letter-spacing: -0.5px;
+    }
+
+    .trainer-card .role {
+      color: #8f7352;
+      font-weight: 600;
+      margin-left: 1rem;
+      text-transform: uppercase;
+      font-size: 0.9rem;
+    }
+
+    .trainer-card .social {
+      margin: 1rem 0 1.2rem 1rem;
+    }
+    .trainer-card .social i {
+      background: #ede7dd;
+      padding: 8px;
+      border-radius: 50%;
+      margin-right: 6px;
+      color: #3d362d;
+      transition: 0.2s;
+    }
+    .trainer-card .social i:hover {
+      background: #c6a15b;
+      color: white;
+    }
+
+    /* ---------- timetable – minimal & clean lines ---------- */
+    .timetable {
+      background: #ffffffc9;
+      backdrop-filter: blur(3px);
+      border-radius: 16px;
+      padding: 2rem 1rem;
+      border: 1px solid #ddd6ca;
+    }
+
+    .timetable table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    .timetable th {
+      background: #2f2b24;
+      color: #e5d9cc;
+      font-weight: 500;
+      padding: 1rem 0.8rem;
+      font-size: 0.95rem;
+    }
+
+    .timetable td {
+      padding: 1rem 0.8rem;
+      border-bottom: 1px solid #e1d7cb;
+    }
+
+    .timetable .class-name {
+      font-weight: 700;
+      color: #a57d44;
+    }
+
+    /* ---------- BMI card – new layout (vertical minimal) ---------- */
+    .bmi-panel {
+      background: #24211c;
+      color: #eee7dd;
+      border-radius: 48px 12px 48px 12px;
+      padding: 2.2rem;
+      max-width: 550px;
+      margin: 2rem 0 0;
+      box-shadow: 20px 20px 0px #cfb38e;
+    }
+
+    .bmi-panel h3 {
+      font-weight: 300;
+      font-size: 2.2rem;
+      color: #ebd5b0;
+    }
+
+    .bmi-row {
+      margin-bottom: 1.2rem;
+    }
+    .bmi-row label {
+      display: block;
+      font-weight: 400;
+      letter-spacing: 1px;
+      margin-bottom: 0.2rem;
+    }
+    .bmi-row input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid #655b4e;
+      padding: 0.7rem 0.3rem;
+      font-size: 1.2rem;
+      color: #f0e2d1;
+      outline: none;
+    }
+    .bmi-row input:focus {
+      border-bottom-color: #c6a15b;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 0.8rem;
+      flex-wrap: wrap;
+      margin: 2rem 0 1rem;
+    }
+    .btn {
+      background: transparent;
+      border: 2px solid #c6a15b;
+      color: #c6a15b;
+      padding: 0.8rem 2rem;
+      font-weight: 700;
+      border-radius: 60px;
+      cursor: pointer;
+      transition: 0.2s;
+      font-size: 0.95rem;
+    }
+    .btn-solid {
+      background: #c6a15b;
+      color: #1f1d18;
+      border-color: #c6a15b;
+    }
+    .btn-solid:hover {
+      background: #dbb470;
+      border-color: #dbb470;
+    }
+    .btn:hover {
+      background: #3b342b;
+      color: white;
+    }
+
+    #bmiHomeResult {
+      background: #322e27;
+      padding: 1rem;
+      border-radius: 60px;
+      text-align: center;
+      font-weight: 500;
+    }
+
+    /* ---------- programs page – different interactive style ---------- */
+    .program-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      max-width: 700px;
+      margin: 2rem 0;
+    }
+    .prog-item {
+      background: white;
+      border-radius: 16px;
+      border-left: 10px solid #b9975c;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.02);
+      overflow: hidden;
+    }
+    .prog-header {
+      background: none;
+      border: none;
+      width: 100%;
+      text-align: left;
+      padding: 1.5rem 2rem;
+      font-size: 1.8rem;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 1.2rem;
+      cursor: pointer;
+      background: #f6f2eb;
+      transition: 0.1s;
+    }
+    .prog-header i {
+      color: #a88858;
+      font-size: 2rem;
+      width: 2.4rem;
+    }
+    .prog-header:hover {
+      background: #ece3d7;
+    }
+    .exercise-drop {
+      padding: 0 2rem 1.8rem 2rem;
+      background: #fefcf9;
+      display: none;
+    }
+    .exercise-drop.show {
+      display: block;
+    }
+    .exercise-drop ul {
+      list-style: none;
+      font-size: 1.2rem;
+      border-top: 2px dashed #d0c2b0;
+      padding-top: 1.5rem;
+    }
+    .exercise-drop li {
+      padding: 0.5rem 0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 1px solid #ece1d3;
+    }
+    .exercise-drop li i {
+      color: #b58b4a;
+      width: 2rem;
+    }
+
+    /* ---------- membership form – new rounded + dark ---------- */
+    .membership-wrap {
+      background: #2f2b24;
+      border-radius: 30px 30px 30px 30px;
+      padding: 2.8rem;
+      color: #f2ebe0;
+    }
+    .membership-wrap h2 {
+      font-weight: 300;
+      color: #ebd1ab;
+    }
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      margin: 2rem 0 1.2rem;
+    }
+    .form-group input, .form-group select {
+      width: 100%;
+      background: #423d35;
+      border: 1px solid #6b604f;
+      padding: 0.9rem 1.2rem;
+      border-radius: 60px;
+      color: white;
+    }
+    .form-group input::placeholder { color: #bcb2a2; }
+    .radio-group {
+      display: flex;
+      gap: 2rem;
+      margin: 1.5rem 0;
+      color: #d4c9bb;
+    }
+    .radio-group label { display: inline-flex; align-items: center; gap: 6px; }
+
+    /* ---------- contact page different style ---------- */
+    .contact-blocks {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2rem;
+      background: #e7dfd3;
+      border-radius: 70px 0 70px 0;
+      padding: 2.8rem;
+    }
+    .contact-item {
+      background: #1f1d18;
+      color: #e3d9cc;
+      border-radius: 100px;
+      padding: 1rem 2rem;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      box-shadow: 7px 7px 0 #af8f60;
+    }
+    .contact-item i { color: #e5b56e; font-size: 1.6rem; }
+
+    footer {
+      background: #171511;
+      color: #8d8273;
+      text-align: center;
+      padding: 1.8rem;
+      margin-top: 3rem;
+      border-top: 2px solid #6a5d4c;
+    }
+
+    /* responsive */
+    @media (max-width: 700px) {
+      .nav-links { gap: 1.2rem; }
+      .form-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="logo">ECHELON<span>FORGE</span></div>
+    <ul class="nav-links">
+      <li><a href="#" data-page="home" class="active"><i class="fas fa-compass"></i> Home</a></li>
+      <li><a href="#" data-page="programs"><i class="fas fa-layer-group"></i> Programs</a></li>
+      <li><a href="#" data-page="trainers"><i class="fas fa-user-astronaut"></i> Trainers</a></li>
+      <li><a href="#" data-page="schedule"><i class="fas fa-clock"></i> Schedule</a></li>
+      <li><a href="#" data-page="membership"><i class="fas fa-id-card"></i> Membership</a></li>
+      <li><a href="#" data-page="contact"><i class="fas fa-at"></i> Contact</a></li>
+    </ul>
+  </nav>
+
+  <!-- HOME page (new layout, different BMI) -->
+  <section id="home" class="page active-page">
+    <h1><i class="fas fa-mountain"></i> FORGE YOUR PATH</h1>
+    <div class="section-subhead">echelon forge · where steel meets spirit</div>
+    <div style="display: flex; flex-wrap: wrap; gap: 3rem;">
+      <div style="flex: 1.2; min-width: 280px;">
+        <h2 style="font-size: 2.2rem; font-weight: 300;">RISE ABOVE</h2>
+        <p style="font-size: 1.2rem; margin: 1.5rem 0 2rem;">Raw, unfiltered training. No gimmicks. Founded by athletes.</p>
+        <p><i class="fas fa-dumbbell" style="color:#b58b4a;"></i> open 24/7 · cold plunge · nutrition lab</p>
+        <a href="#" data-page="membership" class="btn btn-solid" style="display: inline-block; margin-top: 2rem; text-decoration: none;">start 7‑day trial</a>
+      </div>
+      <div style="flex: 1; min-width: 260px;">
+        <!-- new BMI container -->
+        <div class="bmi-panel">
+          <h3>⚡ BMI tool</h3>
+          <div class="bmi-row"><label>kg</label> <input type="number" id="weightHome2" value="72"></div>
+          <div class="bmi-row"><label>cm</label> <input type="number" id="heightHome2" value="175"></div>
+          <div class="btn-group">
+            <button class="btn btn-solid" id="calcHomeBtn2">compute</button>
+            <button class="btn" id="resetHomeBtn2">reset</button>
+          </div>
+          <div id="bmiHomeResult2">— waiting —</div>
+        </div>
+      </div>
+    </div>
+    <!-- trainer preview (new names) -->
+    <h2 style="margin: 3rem 0 1.2rem;"><i class="fas fa-crown" style="color:#b58b4a;"></i> ELITE COACHES</h2>
+    <div class="trainer-grid" style="grid-template-columns: repeat(3,1fr);">
+      <div class="trainer-card"><img src="https://via.placeholder.com/400x260?text=Vikram" alt=""><h3>Vikram</h3><div class="role">power · olympic</div></div>
+      <div class="trainer-card"><img src="https://via.placeholder.com/400x260?text=Rohan" alt=""><h3>Rohan</h3><div class="role">gymnastics · calisthenics</div></div>
+      <div class="trainer-card"><img src="https://via.placeholder.com/400x260?text=Dhruv" alt=""><h3>Dhruv</h3><div class="role">mobility · recovery</div></div>
+    </div>
+  </section>
+
+  <!-- PROGRAMS page (accordion style) -->
+  <section id="programs" class="page">
+    <h1><i class="fas fa-cubes"></i> PROGRAMS</h1>
+    <div class="section-subhead">tap any program to expand exercises</div>
+    <div class="program-stack">
+      <div class="prog-item">
+        <button class="prog-header" data-target="prog1"><i class="fas fa-weight-scale"></i> RAW POWER</button>
+        <div class="exercise-drop" id="prog1"><ul><li><i class="fas fa-angle-right"></i> Squat (5x3)</li><li><i class="fas fa-angle-right"></i> Bench press (5x5)</li><li><i class="fas fa-angle-right"></i> Deadlift (3x3)</li><li><i class="fas fa-angle-right"></i> Overhead press</li></ul></div>
+      </div>
+      <div class="prog-item">
+        <button class="prog-header" data-target="prog2"><i class="fas fa-wind"></i> CARDIO FUSION</button>
+        <div class="exercise-drop" id="prog2"><ul><li><i class="fas fa-angle-right"></i> battle ropes</li><li><i class="fas fa-angle-right"></i> sled pushes</li><li><i class="fas fa-angle-right"></i> box jumps</li><li><i class="fas fa-angle-right"></i> assault bike</li></ul></div>
+      </div>
+      <div class="prog-item">
+        <button class="prog-header" data-target="prog3"><i class="fas fa-hand-peace"></i> IRON YOGA</button>
+        <div class="exercise-drop" id="prog3"><ul><li><i class="fas fa-angle-right"></i> warrior flow</li><li><i class="fas fa-angle-right"></i> handstand prep</li><li><i class="fas fa-angle-right"></i> deep stretches</li><li><i class="fas fa-angle-right"></i> breathwork</li></ul></div>
+      </div>
+    </div>
+  </section>
+
+   <!-- TRAINERS page full cards: Vikram, Rohan, Dhruv -->
+  <section id="trainers" class="page">
+    <h1><i class="fas fa-user-astronaut"></i> TRAINERS</h1>
+    <div class="section-subhead">meet vikram, rohan & dhruv</div>
+    <div class="trainer-grid">
+      <div class="trainer-card"><img src="IMG/VIKRAM.jpeg" alt="NOT"><h3>Vikram Singh</h3><div class="role">head strength · powerlifting</div><div class="social"><i class="fab fa-instagram"></i> <i class="fab fa-x-twitter"></i></div></div>
+      <div class="trainer-card"><img src="IMG/SIMBU.avif" alt=""><h3>Rohan Mehra</h3><div class="role">calisthenics · hand balancing</div><div class="social"><i class="fab fa-instagram"></i> <i class="fab fa-youtube"></i></div></div>
+      <div class="trainer-card"><img src="DHURUV.jpg" alt=""><h3>Dhruv Nair</h3><div class="role">mobility · recovery coach</div><div class="social"><i class="fab fa-instagram"></i> <i class="fab fa-linkedin"></i></div></div>
+    </div>
+  </section>
+
+  <!-- SCHEDULE (timetable) with new trainer names -->
+  <section id="schedule" class="page">
+    <h1><i class="fas fa-calendar-alt"></i> SCHEDULE</h1>
+    <div class="section-subhead">weekly classes — 60 min</div>
+    <div class="timetable">
+      <table>
+        <thead><tr><th>Time</th><th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th><th>Sat</th></tr></thead>
+        <tbody>
+          <tr><td>6:30</td><td><span class="class-name">power</span><br>Vikram</td><td>yoga/Dhruv</td><td>gymnastics/Rohan</td><td>power/Vikram</td><td>fusion/Rohan</td><td>yoga/Dhruv</td></tr>
+          <tr><td>9:00</td><td>gymnastics/Rohan</td><td>power/Vikram</td><td>mobility/Dhruv</td><td>cardio</td><td>power/Vikram</td><td>open</td></tr>
+          <tr><td>17:30</td><td>yoga/Dhruv</td><td>power/Vikram</td><td>gymnastics/Rohan</td><td>yoga/Dhruv</td><td>power/Vikram</td><td>—</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- MEMBERSHIP signup new style -->
+  <section id="membership" class="page">
+    <h1><i class="fas fa-id-card"></i> JOIN</h1>
+    <div class="section-subhead">no contracts. just results.</div>
+    <div class="membership-wrap">
+      <h2>become a member</h2>
+      <form id="membershipFormNew">
+        <div class="form-row">
+          <div class="form-group"><input type="text" placeholder="first name" required></div>
+          <div class="form-group"><input type="text" placeholder="last name" required></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><input type="email" placeholder="email" required></div>
+          <div class="form-group"><input type="tel" placeholder="phone"></div>
+        </div>
+        <div class="radio-group">
+          <label><input type="radio" name="planNew" checked> monthly</label>
+          <label><input type="radio" name="planNew"> quarterly</label>
+          <label><input type="radio" name="planNew"> annual</label>
+        </div>
+        <button type="submit" class="btn btn-solid" style="width:100%;">secure spot →</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- CONTACT page new style -->
+  <section id="contact" class="page">
+    <h1><i class="fas fa-at"></i> CONNECT</h1>
+    <div class="section-subhead">reach out anytime</div>
+    <div class="contact-blocks">
+      <div class="contact-item"><i class="fas fa-map-pin"></i> 15b Tannery street</div>
+      <div class="contact-item"><i class="fas fa-phone"></i> +1 (212) 555 9890</div>
+      <div class="contact-item"><i class="fas fa-envelope"></i> hello@echelonforge.com</div>
+      <div class="contact-item"><i class="fab fa-instagram"></i> @echelon.forge</div>
+    </div>
+  </section>
+
+  <footer>© 2026 ECHELON FORGE — EVERY REP MATTERS</footer>
+
+  <script>
+    (function(){
+      // page switching
+      const pages = document.querySelectorAll('.page');
+      const navLinks = document.querySelectorAll('.nav-links a');
+      function showPage(pageId) {
+        pages.forEach(p => p.classList.remove('active-page'));
+        const target = document.getElementById(pageId);
+        if(target) target.classList.add('active-page');
+        navLinks.forEach(link => {
+          link.classList.remove('active');
+          if(link.dataset.page === pageId) link.classList.add('active');
+        });
+      }
+      navLinks.forEach(link => {
+        link.addEventListener('click', (e)=>{
+          e.preventDefault();
+          showPage(link.dataset.page);
+        });
+      });
+
+      // BMI (home)
+      const w2 = document.getElementById('weightHome2');
+      const h2 = document.getElementById('heightHome2');
+      const calc2 = document.getElementById('calcHomeBtn2');
+      const reset2 = document.getElementById('resetHomeBtn2');
+      const res2 = document.getElementById('bmiHomeResult2');
+      function compute() {
+        let w = parseFloat(w2.value), h = parseFloat(h2.value);
+        if(w>0 && h>0) {
+          let bmi = (w / ((h/100)**2)).toFixed(1);
+          let cat = bmi<18.5?'under': bmi<25?'healthy': bmi<30?'overweight':'obese';
+          res2.innerText = `BMI ${bmi} (${cat})`;
+        } else res2.innerText = 'enter valid numbers';
+      }
+      calc2.addEventListener('click', (e)=>{ e.preventDefault(); compute(); });
+      reset2.addEventListener('click', (e)=>{ e.preventDefault(); w2.value='72'; h2.value='175'; res2.innerText='— waiting —'; });
+
+      // program accordion
+      document.querySelectorAll('.prog-header').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.preventDefault();
+          const targetId = btn.dataset.target;
+          const panel = document.getElementById(targetId);
+          if(panel) panel.classList.toggle('show');
+        });
+      });
+
+      // membership form
+      document.getElementById('membershipFormNew').addEventListener('submit', (e)=>{
+        e.preventDefault();
+        alert('✨ Welcome to Echelon Forge! (demo)');
+      });
+
+      // join today link
+      document.querySelectorAll('[data-page="membership"]').forEach(l => {
+        l.addEventListener('click', (e)=>{ e.preventDefault(); showPage('membership'); });
+      });
+    })();
+  </script>
+  <!-- placeholder images online -->
+</body>
+</html>
